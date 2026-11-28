@@ -1,0 +1,41 @@
+name: New device request
+description: Ask for support for a controller with another product ID.
+labels: [new device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Setup refuses controllers whose product ID is not supported. Remove the light's Bluetooth address from anything you paste.
+  - type: input
+    id: product_id
+    attributes:
+      label: Product ID
+      description: Bytes 9 and 10 of the `00005a00-…` service data in the Bluetooth advertisement monitor.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware family
+      description: Bytes 2 and 11 of the same service data (BLE version and firmware version).
+    validations:
+      required: true
+  - type: input
+    id: sold_as
+    attributes:
+      label: Sold as
+      description: Brand and product name, for example "icicle lights, 400 LEDs".
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Phone app
+      description: The app that controls the lights, for example Surplife.
+    validations:
+      required: true
+  - type: textarea
+    id: channels
+    attributes:
+      label: Channels and features
+      description: RGB, warm white, cool white, microphone, remote, number of bulbs.

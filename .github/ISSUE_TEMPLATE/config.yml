@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Protocol reference
+    url: https://github.com/jincheng95/quintis-homeassistant/blob/main/docs/PROTOCOL.md
+    about: The controller's Bluetooth protocol, for questions about commands and bytes.

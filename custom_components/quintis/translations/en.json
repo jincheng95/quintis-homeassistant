@@ -1,0 +1,262 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Choose a light that Home Assistant can hear over Bluetooth.",
+        "data": {
+          "address": "Light"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Set up {name}? If the advert does not name the product, Home Assistant connects once to read it."
+      }
+    },
+    "abort": {
+      "already_configured": "This light is already set up.",
+      "already_in_progress": "Setup of this light is already in progress.",
+      "no_devices_found": "No supported light was found over Bluetooth.",
+      "not_supported": "This controller's product ID is not supported."
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the light to read its product ID. Close the Surplife app and try again."
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "No connectable Bluetooth adapter or proxy can hear {address}."
+    },
+    "unsupported_product": {
+      "message": "Product {product_id} is not supported."
+    },
+    "unknown_effect": {
+      "message": "Unknown effect {effect}."
+    },
+    "frame_too_long": {
+      "message": "The command does not fit the Bluetooth link: {error}"
+    },
+    "no_reply": {
+      "message": "{name} did not reply."
+    },
+    "communication_error": {
+      "message": "Could not reach {name}. Close the Surplife app if it is open, and check Bluetooth range. Error: {error}"
+    },
+    "unsupported_controls": {
+      "message": "Mode {mode} does not offer {controls}. Set force to send them anyway."
+    },
+    "brightness_unknown_content": {
+      "message": "The light is showing something set elsewhere whose colors are unknown, so its brightness cannot be changed. Pick an effect or color first."
+    },
+    "upload_rejected": {
+      "message": "{name} rejected the pattern upload."
+    },
+    "ordered_palette_colors": {
+      "message": "An ordered palette takes at most 6 colors."
+    },
+    "pairing_command": {
+      "message": "Command {cmd} is a pairing step. Set force to send it."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "synchronized_breathing": "Synchronized breathing",
+        "asynchronous_breathing": "Asynchronous breathing",
+        "synchronous_transition": "Synchronous transition",
+        "asynchronous_transition": "Asynchronous transition",
+        "synchronized_gradient": "Synchronized gradient",
+        "asynchronous_gradient": "Asynchronous gradient",
+        "synchronized_strobe": "Synchronized strobe",
+        "asynchronous_strobe": "Asynchronous strobe",
+        "stars_twinkling": "Stars twinkling",
+        "blossom": "Blossom",
+        "horse_racing": "Horse racing",
+        "meteor": "Meteor",
+        "running_water": "Running water",
+        "cover": "Cover",
+        "building_blocks": "Building blocks",
+        "fill_gradient": "Fill gradient",
+        "fill_transition": "Fill transition",
+        "fill_breath": "Fill breath",
+        "colorful_and_always_bright": "Colorful and always bright",
+        "colorful_flashes": "Colorful flashes",
+        "colorful_breath": "Colorful breath",
+        "collision": "Collision",
+        "interval": "Interval",
+        "gorgeous": "Gorgeous",
+        "segmented_asynchronous_breathing": "Segmented asynchronous breathing",
+        "segmented_asynchronous_jump": "Segmented asynchronous jump",
+        "segmented_asynchronous_strobe": "Segmented asynchronous strobe",
+        "colorful_horse_racing": "Colorful horse racing",
+        "blinking_transition": "Blinking transition",
+        "squirm": "Squirm",
+        "color_by_color_asynchronous_flashing": "Color-by-color asynchronous flashing",
+        "accumulation": "Accumulation",
+        "shuttle": "Shuttle",
+        "shuttle_2": "Shuttle 2"
+      }
+    },
+    "direction": {
+      "options": {
+        "forward": "Forward",
+        "reverse": "Reverse",
+        "both": "Both ways"
+      }
+    },
+    "paragraph": {
+      "options": {
+        "single_hop": "Single hop",
+        "circulation": "Circulation",
+        "multi_step": "Multi step"
+      }
+    },
+    "music_mode": {
+      "options": {
+        "synchronized_breathing": "Synchronized breathing",
+        "asynchronous_breathing": "Asynchronous breathing",
+        "gradient": "Gradient",
+        "jump": "Jump",
+        "strobe": "Strobe",
+        "background_flashing": "Background flashing"
+      }
+    },
+    "order": {
+      "options": {
+        "random": "Random",
+        "ordered": "Ordered"
+      }
+    }
+  },
+  "services": {
+    "set_effect": {
+      "name": "Set effect",
+      "description": "Runs one effect mode with your colors. The controller animates it on its own.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Effect mode by key, Surplife name, mode byte, or hex ID such as 0D."
+        },
+        "colors": {
+          "name": "Colors",
+          "description": "1 to 8 colors in order. Each takes hue 0-359 and saturation, value and warm 0-100. Saturation defaults to 100 with a hue and 0 without; value defaults to 100. A color with only warm is the warm channel alone, and a color with value 0 is an unlit slot. Repeat a color to weight it."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "1 to 100. Under 40 reads as calm. Defaults to 80; Colorful and always bright has no speed control and runs at 100."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness of the whole effect in percent."
+        },
+        "direction": {
+          "name": "Direction",
+          "description": "Travel direction, for modes 0B, 0D, 0E, 0F, 10, 1A, 1F, 21, 23, 24 and 25."
+        },
+        "tail": {
+          "name": "Tail",
+          "description": "Meteor tail length, 1 to 5. Defaults to 5."
+        },
+        "density": {
+          "name": "Density",
+          "description": "1 to 100, for modes 02, 11, 12, 13 and 1C. Defaults to 80."
+        },
+        "paragraph": {
+          "name": "Paragraph",
+          "description": "Surplife's paragraph setting, for Meteor."
+        },
+        "background": {
+          "name": "Background",
+          "description": "One color for the unlit bulbs, for modes 07, 08, 0A, 0B, 0D, 10, 15, 1A, 1E, 1F, 21, 22 and 23. Omit for black."
+        },
+        "opt": {
+          "name": "Option byte",
+          "description": "Raw option byte, written for any mode. Cannot be combined with tail or density."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Send controls, speed included, that the Surplife editor does not offer for this mode. Whether the controller honours them is untested."
+        }
+      }
+    },
+    "set_palette": {
+      "name": "Set palette",
+      "description": "Shows up to 8 colors without motion. Random order scatters them over the bulbs; ordered order repeats up to 6 colors in order along each drop.",
+      "fields": {
+        "colors": {
+          "name": "Colors",
+          "description": "1 to 8 colors for random order, 1 to 6 for ordered, in the same form as for Set effect."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness in percent."
+        },
+        "order": {
+          "name": "Order",
+          "description": "Random scatters the colors over the bulbs. Ordered repeats them in order on the 6 bulbs of each drop."
+        }
+      }
+    },
+    "set_pattern": {
+      "name": "Set pattern",
+      "description": "Paints 6 bulbs, repeated along the string. Several frames play in order.",
+      "fields": {
+        "frames": {
+          "name": "Frames",
+          "description": "1 to 6 frames, each a list of exactly 6 colors."
+        },
+        "animation": {
+          "name": "Animation",
+          "description": "Surplife's two animation buttons, 0 or 1."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "1 to 100."
+        }
+      }
+    },
+    "set_music_mode": {
+      "name": "Set music mode",
+      "description": "Starts a music mode driven by the controller's own microphone.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Music mode by key, name or number 1 to 6."
+        },
+        "colors": {
+          "name": "Colors",
+          "description": "1 to 8 colors, in the same form as for Set effect. Defaults to the app's six-hue rainbow."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness in percent."
+        },
+        "sensitivity": {
+          "name": "Sensitivity",
+          "description": "Microphone sensitivity, 1 to 100."
+        }
+      }
+    },
+    "send_raw": {
+      "name": "Send raw payload",
+      "description": "Writes one payload in a transport frame and returns the notifies that follow. For protocol probing.",
+      "fields": {
+        "payload": {
+          "name": "Payload",
+          "description": "Payload bytes as hex, without the transport header."
+        },
+        "cmd": {
+          "name": "Command",
+          "description": "Transport command byte. 10 (0x0A) is control."
+        },
+        "listen": {
+          "name": "Listen",
+          "description": "Seconds to collect notifies after the write."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Allow the pairing commands 0x07, 0x09, 0x1E and 0x1F. Command 0x09 writes a network setting."
+        }
+      }
+    }
+  }
+}

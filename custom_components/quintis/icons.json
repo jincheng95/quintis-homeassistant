@@ -1,0 +1,19 @@
+{
+  "services": {
+    "set_effect": {
+      "service": "mdi:auto-fix"
+    },
+    "set_palette": {
+      "service": "mdi:palette"
+    },
+    "set_pattern": {
+      "service": "mdi:brush"
+    },
+    "set_music_mode": {
+      "service": "mdi:music"
+    },
+    "send_raw": {
+      "service": "mdi:console"
+    }
+  }
+}

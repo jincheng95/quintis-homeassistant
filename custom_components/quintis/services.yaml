@@ -1,0 +1,229 @@
+set_effect:
+  target:
+    entity:
+      integration: quintis
+      domain: light
+  fields:
+    mode:
+      required: true
+      example: meteor
+      selector:
+        select:
+          custom_value: true
+          translation_key: mode
+          options:
+            - synchronized_breathing
+            - asynchronous_breathing
+            - synchronous_transition
+            - asynchronous_transition
+            - synchronized_gradient
+            - asynchronous_gradient
+            - synchronized_strobe
+            - asynchronous_strobe
+            - stars_twinkling
+            - blossom
+            - horse_racing
+            - meteor
+            - running_water
+            - cover
+            - building_blocks
+            - fill_gradient
+            - fill_transition
+            - fill_breath
+            - colorful_and_always_bright
+            - colorful_flashes
+            - colorful_breath
+            - collision
+            - interval
+            - gorgeous
+            - segmented_asynchronous_breathing
+            - segmented_asynchronous_jump
+            - segmented_asynchronous_strobe
+            - colorful_horse_racing
+            - blinking_transition
+            - squirm
+            - color_by_color_asynchronous_flashing
+            - accumulation
+            - shuttle
+            - shuttle_2
+    colors:
+      required: true
+      example: '[{"hue": 0}, {"hue": 120}, {"saturation": 0}]'
+      selector:
+        object:
+    speed:
+      selector:
+        number:
+          min: 1
+          max: 100
+    brightness:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    direction:
+      selector:
+        select:
+          translation_key: direction
+          options:
+            - forward
+            - reverse
+            - both
+    tail:
+      selector:
+        number:
+          min: 1
+          max: 5
+    density:
+      selector:
+        number:
+          min: 1
+          max: 100
+    paragraph:
+      selector:
+        select:
+          translation_key: paragraph
+          options:
+            - single_hop
+            - circulation
+            - multi_step
+    background:
+      example: '{"hue": 240}'
+      selector:
+        object:
+    opt:
+      advanced: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    force:
+      advanced: true
+      default: false
+      selector:
+        boolean:
+
+set_palette:
+  target:
+    entity:
+      integration: quintis
+      domain: light
+  fields:
+    colors:
+      required: true
+      example: '[{"hue": 0}, {"saturation": 0}, {"hue": 240}]'
+      selector:
+        object:
+    brightness:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    order:
+      default: random
+      selector:
+        select:
+          translation_key: order
+          options:
+            - random
+            - ordered
+
+set_pattern:
+  target:
+    entity:
+      integration: quintis
+      domain: light
+  fields:
+    frames:
+      required: true
+      example: '[[{"hue": 0}, {"hue": 120}, {"hue": 240}, {"value": 0}, {"value": 0}, {"hue": 240}]]'
+      selector:
+        object:
+    animation:
+      default: 0
+      selector:
+        select:
+          options:
+            - "0"
+            - "1"
+    speed:
+      default: 80
+      selector:
+        number:
+          min: 1
+          max: 100
+
+set_music_mode:
+  target:
+    entity:
+      integration: quintis
+      domain: light
+  fields:
+    mode:
+      required: true
+      example: gradient
+      selector:
+        select:
+          custom_value: true
+          translation_key: music_mode
+          options:
+            - synchronized_breathing
+            - asynchronous_breathing
+            - gradient
+            - jump
+            - strobe
+            - background_flashing
+    colors:
+      example: '[{"hue": 0}, {"hue": 240}]'
+      selector:
+        object:
+    brightness:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    sensitivity:
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 100
+
+send_raw:
+  target:
+    entity:
+      integration: quintis
+      domain: light
+  fields:
+    payload:
+      required: true
+      example: "EA 81 8A 8B 59"
+      selector:
+        text:
+    cmd:
+      default: 10
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    listen:
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.1
+          unit_of_measurement: s
+    force:
+      advanced: true
+      default: false
+      selector:
+        boolean:

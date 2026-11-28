@@ -1,0 +1,77 @@
+name: Bug report
+description: Something does not work with a supported light.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the existing issues first. Remove the light's Bluetooth address from anything you paste.
+  - type: input
+    id: product_id
+    attributes:
+      label: Product ID
+      description: Bytes 9 and 10 of the `00005a00-…` service data in the Bluetooth advertisement monitor, for example `00 86`.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware family
+      description: Bytes 2 and 11 of the same service data (BLE version and firmware version), for example `07` and `2C`.
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.11.0"
+    validations:
+      required: true
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Bluetooth path
+      options:
+        - ESPHome Bluetooth proxy
+        - Local adapter
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what the lights did.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: Enable debug logging for the integration, reproduce the problem, then paste the log from the integration. See the README for how.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Optional. Drag the diagnostics file from the device page here.

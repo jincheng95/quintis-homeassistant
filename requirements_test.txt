@@ -1,0 +1,16 @@
+pytest-homeassistant-custom-component
+pytest-asyncio
+pytest-cov
+
+# Home Assistant's bluetooth integration, loaded by the config-flow and entity tests
+bleak
+bleak-retry-connector
+bluetooth-adapters
+bluetooth-auto-recovery
+bluetooth-data-tools
+dbus-fast
+habluetooth
+pyserial
+aiousbwatcher
+serialx
+pyyaml
