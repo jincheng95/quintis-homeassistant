@@ -2,6 +2,20 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Select entities for the effect mode, direction, paragraph and music mode.
+- Number entities for speed, density, tail and music sensitivity.
+- Diagnostic sensor for the running program.
+- Each control is available only when the running program and mode take it. Direction, density, tail, paragraph and sensitivity are optimistic.
+- The light stores what Home Assistant last sent and restores it after a restart, so brightness and the controls keep working when the controller reports the same program.
+
+### Changed
+
+- A state report with a different effect speed no longer overrides a command within two seconds of it.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

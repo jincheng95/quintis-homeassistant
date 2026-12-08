@@ -55,6 +55,107 @@
     },
     "pairing_command": {
       "message": "Command {cmd} is a pairing step. Set force to send it."
+    },
+    "control_unavailable": {
+      "message": "The {control} control does not apply to what the light shows now. Either the running program has no such control, or it was set elsewhere and its colors are unknown. Pick an effect or music mode first."
+    }
+  },
+  "entity": {
+    "number": {
+      "speed": {
+        "name": "Speed"
+      },
+      "density": {
+        "name": "Density"
+      },
+      "tail": {
+        "name": "Tail"
+      },
+      "sensitivity": {
+        "name": "Music sensitivity"
+      }
+    },
+    "select": {
+      "effect_mode": {
+        "name": "Effect mode",
+        "state": {
+          "synchronized_breathing": "Synchronized breathing",
+          "asynchronous_breathing": "Asynchronous breathing",
+          "synchronous_transition": "Synchronous transition",
+          "asynchronous_transition": "Asynchronous transition",
+          "synchronized_gradient": "Synchronized gradient",
+          "asynchronous_gradient": "Asynchronous gradient",
+          "synchronized_strobe": "Synchronized strobe",
+          "asynchronous_strobe": "Asynchronous strobe",
+          "stars_twinkling": "Stars twinkling",
+          "blossom": "Blossom",
+          "horse_racing": "Horse racing",
+          "meteor": "Meteor",
+          "running_water": "Running water",
+          "cover": "Cover",
+          "building_blocks": "Building blocks",
+          "fill_gradient": "Fill gradient",
+          "fill_transition": "Fill transition",
+          "fill_breath": "Fill breath",
+          "colorful_and_always_bright": "Colorful and always bright",
+          "colorful_flashes": "Colorful flashes",
+          "colorful_breath": "Colorful breath",
+          "collision": "Collision",
+          "interval": "Interval",
+          "gorgeous": "Gorgeous",
+          "segmented_asynchronous_breathing": "Segmented asynchronous breathing",
+          "segmented_asynchronous_jump": "Segmented asynchronous jump",
+          "segmented_asynchronous_strobe": "Segmented asynchronous strobe",
+          "colorful_horse_racing": "Colorful horse racing",
+          "blinking_transition": "Blinking transition",
+          "squirm": "Squirm",
+          "color_by_color_asynchronous_flashing": "Color-by-color asynchronous flashing",
+          "accumulation": "Accumulation",
+          "shuttle": "Shuttle",
+          "shuttle_2": "Shuttle 2"
+        }
+      },
+      "direction": {
+        "name": "Direction",
+        "state": {
+          "forward": "Forward",
+          "reverse": "Reverse",
+          "both": "Both ways"
+        }
+      },
+      "paragraph": {
+        "name": "Paragraph",
+        "state": {
+          "single_hop": "Single hop",
+          "circulation": "Circulation",
+          "multi_step": "Multi step"
+        }
+      },
+      "music_mode": {
+        "name": "Music mode",
+        "state": {
+          "synchronized_breathing": "Synchronized breathing",
+          "asynchronous_breathing": "Asynchronous breathing",
+          "gradient": "Gradient",
+          "jump": "Jump",
+          "strobe": "Strobe",
+          "background_flashing": "Background flashing"
+        }
+      }
+    },
+    "sensor": {
+      "program": {
+        "name": "Program",
+        "state": {
+          "solid": "Solid color",
+          "white": "Warm white",
+          "palette": "Palette",
+          "effect": "Effect",
+          "pattern": "Pattern",
+          "music": "Music",
+          "carousel": "Carousel"
+        }
+      }
     }
   },
   "selector": {

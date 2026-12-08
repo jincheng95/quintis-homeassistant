@@ -1,4 +1,43 @@
 {
+  "entity": {
+    "number": {
+      "speed": {
+        "default": "mdi:speedometer"
+      },
+      "density": {
+        "default": "mdi:dots-grid"
+      },
+      "tail": {
+        "default": "mdi:comet"
+      },
+      "sensitivity": {
+        "default": "mdi:microphone"
+      }
+    },
+    "select": {
+      "effect_mode": {
+        "default": "mdi:auto-fix"
+      },
+      "direction": {
+        "default": "mdi:arrow-left-right",
+        "state": {
+          "forward": "mdi:arrow-right",
+          "reverse": "mdi:arrow-left"
+        }
+      },
+      "paragraph": {
+        "default": "mdi:format-paragraph"
+      },
+      "music_mode": {
+        "default": "mdi:music"
+      }
+    },
+    "sensor": {
+      "program": {
+        "default": "mdi:playlist-play"
+      }
+    }
+  },
   "services": {
     "set_effect": {
       "service": "mdi:auto-fix"

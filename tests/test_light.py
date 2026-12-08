@@ -21,7 +21,7 @@ from homeassistant.setup import async_setup_component
 import pytest
 import voluptuous as vol
 
-from custom_components.quintis import light as light_module, protocol
+from custom_components.quintis import coordinator as coordinator_module, protocol
 from custom_components.quintis.const import DOMAIN
 from custom_components.quintis.effects import SCENES_BY_NAME
 from custom_components.quintis.protocol import Colour, Direction
@@ -444,7 +444,7 @@ async def test_older_notify_does_not_revert_a_command(hass: HomeAssistant, setup
 async def test_notify_after_the_settle_window_applies(
     hass: HomeAssistant, setup: Setup, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(light_module, "SETTLE_SECONDS", 0)
+    monkeypatch.setattr(coordinator_module, "SETTLE_SECONDS", 0)
     await light(hass, "turn_off")
     notify(setup, STATE_SOLID_RED)
     await hass.async_block_till_done()
@@ -503,7 +503,10 @@ async def test_white_and_palette_state_from_the_device(hass: HomeAssistant, setu
     assert setup.client.payloads[-1] == protocol.warm_white(50)
 
 
-async def test_speed_changed_elsewhere_drops_the_rebuild(hass: HomeAssistant, setup: Setup) -> None:
+async def test_speed_changed_elsewhere_drops_the_rebuild(
+    hass: HomeAssistant, setup: Setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(coordinator_module, "SETTLE_SECONDS", 0)
     await action(hass, "set_effect", mode="cover", colors=[{"hue": 0}], speed=50)
     notify(setup, "EA810000860723250F500004646400000000060000000164010006")
     await hass.async_block_till_done()

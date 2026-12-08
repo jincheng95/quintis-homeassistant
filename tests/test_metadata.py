@@ -1,4 +1,4 @@
-"""services.yaml, strings and schemas describe the same actions."""
+"""services.yaml, strings, icons and schemas describe the same actions and entities."""
 
 from __future__ import annotations
 
@@ -7,8 +7,9 @@ from pathlib import Path
 
 import yaml
 
-from custom_components.quintis import services
+from custom_components.quintis import number, select, services
 from custom_components.quintis.effects import MODE_KEYS, MUSIC_MODE_KEYS
+from custom_components.quintis.program import PROGRAMS
 
 PACKAGE = Path(__file__).parent.parent / "custom_components" / "quintis"
 SCHEMAS = {
@@ -39,3 +40,21 @@ def test_actions_agree() -> None:
     assert list(strings["selector"]["music_mode"]["options"]) == list(MUSIC_MODE_KEYS)
     assert set(strings["selector"]["direction"]["options"]) == set(services.DIRECTIONS)
     assert set(strings["selector"]["paragraph"]["options"]) == set(services.PARAGRAPHS)
+
+
+def test_entities_agree() -> None:
+    strings = json.loads((PACKAGE / "strings.json").read_text())["entity"]
+    icons = json.loads((PACKAGE / "icons.json").read_text())["entity"]
+    platforms = {
+        "number": {description.key for description in number.NUMBERS},
+        "select": {description.key for description in select.SELECTS},
+        "sensor": {"program"},
+    }
+    for platform, keys in platforms.items():
+        assert set(strings[platform]) == keys == set(icons[platform]), platform
+    options = {description.key: description.options for description in select.SELECTS}
+    assert options["effect_mode"] == list(MODE_KEYS)
+    assert options["music_mode"] == list(MUSIC_MODE_KEYS)
+    for key, values in options.items():
+        assert list(strings["select"][key]["state"]) == values, key
+    assert list(strings["sensor"]["program"]["state"]) == list(PROGRAMS)

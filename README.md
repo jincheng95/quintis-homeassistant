@@ -23,10 +23,10 @@ The product ID is in the controller's Bluetooth advert. Other product IDs are re
 | Solid colour | Light entity, HS colour mode |
 | Warm-white channel | Light entity, white mode |
 | 96 built-in Surplife scenes | Light entity `effect` |
-| Effect modes with your own colours | `quintis.set_effect` |
+| Effect mode, speed, direction, density, tail, paragraph | Select and number entities, or `quintis.set_effect` for your own colours |
 | Static multicolour, random or ordered | `quintis.set_palette` |
 | Painted patterns | `quintis.set_pattern` |
-| Music from the controller's microphone | `quintis.set_music_mode` |
+| Music from the controller's microphone | Music mode and sensitivity entities, or `quintis.set_music_mode` |
 | Raw commands for protocol work | `quintis.send_raw` |
 | State from the controller | Pushed while connected |
 | Diagnostics | Download from the device page; the address is redacted |
@@ -82,6 +82,47 @@ When the advert does not carry the product ID, setup connects once to read it.
 | Attribute `music_mode` | Running music mode |
 
 A brightness change alone resends what Home Assistant last sent at the new brightness. When the string shows something set elsewhere, for example by the app, its colours are unknown and a brightness change is refused with an error. Pick an effect or colour first.
+
+The light also stores what Home Assistant last sent. After a restart it is restored, and kept if the controller's first state report matches it.
+
+## Entities
+
+Every entity belongs to the light's device. Entity IDs below assume a light named `icicles`.
+
+| Entity | Type | Available when | Value |
+|---|---|---|---|
+| `select.icicles_effect_mode` | Select, 34 modes | Always | Reported. The running effect mode; empty for other programs and for a carousel |
+| `number.icicles_speed` | Number 1–100 | An effect sent by Home Assistant whose mode has a speed, or a pattern sent by Home Assistant | Reported |
+| `select.icicles_direction` | Select: forward, reverse, both | An effect sent by Home Assistant whose mode takes direction | Optimistic |
+| `number.icicles_density` | Number 1–100 | An effect sent by Home Assistant in mode `02`, `11`, `12`, `13` or `1C` | Optimistic |
+| `number.icicles_tail` | Number 1–5 | An effect sent by Home Assistant in Meteor (`0D`) | Optimistic |
+| `select.icicles_paragraph` | Select: single hop, circulation, multi step | An effect sent by Home Assistant in Meteor (`0D`) | Optimistic |
+| `select.icicles_music_mode` | Select, 6 modes | Always | Reported. The running music mode; empty for other programs |
+| `number.icicles_music_sensitivity` | Number 1–100 | Music sent by Home Assistant | Optimistic |
+| `sensor.icicles_program` | Diagnostic sensor | Always | Reported. Same as the light's `program` attribute |
+
+Which controls a mode takes follows the [effect modes](#effect-modes) table. Every entity is unavailable while the light is out of Bluetooth range. Direction, density, tail, paragraph and sensitivity are configuration entities.
+
+- **Reported** values come from the controller's state reports.
+- **Optimistic** values are what Home Assistant last sent. The controller does not report them. They survive a restart with the light's stored state.
+
+### Changing a control
+
+- Changing speed, direction, density, tail, paragraph or sensitivity resends the running effect, pattern or music with that one setting changed. Colours, background and brightness stay as they were.
+- A change turns the light on if it is off.
+- A built-in scene keeps its name in the light's `effect` only while its frame is unchanged. After a speed or direction change the light shows no scene.
+- Changes through the entities, the light and the actions all update each other.
+
+### Picking an effect or music mode
+
+- Picking an effect mode runs it with the colours Home Assistant last sent in an effect, palette or music program. Before any were sent it uses six hues: 0, 300, 240, 180, 120 and 60.
+- Speed carries over from the running effect when both modes have one. Direction, paragraph, background, tail and density carry over only from an effect Home Assistant sent, where both modes take the control. Everything else takes the app's defaults.
+- Picking a music mode starts it with the same colours, at the sensitivity of music Home Assistant sent, or 60.
+- Brightness stays as it was.
+
+### Set elsewhere
+
+When the phone app or the remote sets an effect or music, Home Assistant knows the mode and speed but not the colours or other settings. The effect mode, music mode and program still show what is running. Speed, direction, density, tail, paragraph and sensitivity are unavailable until you pick a mode or effect in Home Assistant, because changing them would mean resending colours Home Assistant does not know. A control that becomes stale between connections is refused with an error when the connection reveals it.
 
 ## Actions
 
@@ -284,6 +325,7 @@ The pairing commands (`cmd` 7, 9, 30, 31) are refused unless `force` is set. Com
 | Commands fail now and then | Move a Bluetooth proxy closer. A signal below about −80 dBm is unreliable |
 | State looks stale | Run `homeassistant.update_entity` on the light |
 | Brightness change refused | The string shows something set elsewhere. Pick an effect or colour first |
+| Speed or another control unavailable | The running program does not take it, or it was set elsewhere. Pick an effect mode first |
 
 ### Debug logging
 

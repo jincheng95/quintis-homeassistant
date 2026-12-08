@@ -297,12 +297,66 @@ def effect(
     return header + background.encode() + bytes([len(colours)]) + _colours(colours, 1, MAX_COLOURS)
 
 
+@dataclass(frozen=True, slots=True)
+class EffectFrame:
+    """The fields of an `E1 21` effect payload."""
+
+    mode: int
+    brightness: int
+    paragraph: int
+    direction: int
+    opt: int
+    speed: int
+    background: Colour
+    colours: tuple[Colour, ...]
+
+
+def parse_effect(payload: bytes) -> EffectFrame:
+    """Decode an `E1 21` effect payload."""
+    if payload[:2] != b"\xe1\x21" or len(payload) < 16:
+        raise ValueError("not an E1 21 effect payload")
+    end = 16 + 5 * payload[15]
+    if len(payload) < end:
+        raise ValueError("effect payload is shorter than its colour count")
+    return EffectFrame(
+        mode=payload[4],
+        brightness=payload[3],
+        paragraph=payload[5],
+        direction=payload[6],
+        opt=payload[7],
+        speed=payload[8],
+        background=Colour.decode(payload[10:15]),
+        colours=tuple(Colour.decode(payload[i : i + 5]) for i in range(16, end, 5)),
+    )
+
+
+def patch_effect(
+    effect_payload: bytes,
+    *,
+    brightness: int | None = None,
+    speed: int | None = None,
+    direction: int | None = None,
+    paragraph: int | None = None,
+    opt: int | None = None,
+) -> bytes:
+    """Return an `E1 21` payload with the given header bytes replaced and the rest kept."""
+    parse_effect(effect_payload)
+    patched = bytearray(effect_payload)
+    for offset, name, value, low, high in (
+        (3, "brightness", brightness, 1, 100),
+        (5, "paragraph", paragraph, 0, 0xFF),
+        (6, "direction", direction, 0, 0xFF),
+        (7, "opt", opt, 0, 0xFF),
+        (8, "speed", speed, 1, 100),
+    ):
+        if value is not None:
+            patched[offset] = _byte_range(name, int(value), low, high)
+    return bytes(patched)
+
+
 def with_brightness(effect_payload: bytes, brightness: int) -> bytes:
     """Return an `E1 21` payload with its brightness byte replaced."""
-    _byte_range("brightness", brightness, 1, 100)
-    if effect_payload[:2] != b"\xe1\x21" or len(effect_payload) < 16:
-        raise ValueError("not an E1 21 effect payload")
-    return effect_payload[:3] + bytes([brightness]) + effect_payload[4:]
+    return patch_effect(effect_payload, brightness=brightness)
 
 
 def music(mode: int, colours: Sequence[Colour], *, brightness: int, sensitivity: int) -> bytes:

@@ -15,11 +15,12 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_PRODUCT_ID, DOMAIN
+from .coordinator import IotbtCoordinator
 from .device import IotbtDevice
 from .protocol import PRODUCTS, Product
 from .services import async_setup_services
 
-PLATFORMS: list[Platform] = [Platform.LIGHT]
+PLATFORMS: list[Platform] = [Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -29,6 +30,7 @@ class IotbtData:
 
     device: IotbtDevice
     product: Product
+    coordinator: IotbtCoordinator
 
 
 type IotbtConfigEntry = ConfigEntry[IotbtData]
@@ -78,8 +80,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: IotbtConfigEntry) -> boo
         await device.stop()
 
     entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _async_stop))
-    entry.runtime_data = IotbtData(device, product)
+    coordinator = IotbtCoordinator(hass, device)
+    entry.async_on_unload(coordinator.async_start())
+    entry.runtime_data = IotbtData(device, product, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Entities restore what Home Assistant last sent before the first state report arrives.
+    entry.async_create_background_task(
+        hass, coordinator.async_initial_refresh(), f"{DOMAIN} initial state {address}"
+    )
     return True
 
 
