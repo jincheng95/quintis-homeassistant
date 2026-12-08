@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 
 - Select entities for the effect mode, direction, paragraph and music mode.
@@ -28,4 +30,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Diagnostics with the Bluetooth address redacted.
 - Protocol reference in `docs/PROTOCOL.md`.
 
+[0.2.0]: https://github.com/jincheng95/quintis-homeassistant/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jincheng95/quintis-homeassistant/releases/tag/v0.1.0

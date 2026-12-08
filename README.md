@@ -4,7 +4,7 @@ Local Bluetooth control of Quintis LED string and icicle lights. The lights run 
 
 Other brands built on the same Zengge controller and product ID may work, but they are untested.
 
-This integration was written with AI assistance (Claude). Each action in this README was exercised against a real controller during development and checked against the controller's state reports: turning on with colour and brightness, white mode, a scene by name, `set_effect`, `set_palette`, `set_pattern`, `set_music_mode`, `update_entity`, turning off and `send_raw`. That is a record of testing, not a guarantee for every commit.
+This integration was written with AI assistance (Claude). Each action in this README was exercised against a real controller during development and checked against the controller's state reports: turning on with colour and brightness, white mode, a scene by name, `set_effect`, `set_palette`, `set_pattern`, `set_music_mode`, `update_entity`, turning off and `send_raw`. That is a record of testing, not a guarantee for every commit. The select, number and sensor entities added in 0.2.0 are covered by the test suite but have not yet been exercised on a controller.
 
 ## Supported hardware
 
