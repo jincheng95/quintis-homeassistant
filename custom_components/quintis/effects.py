@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import re
 from typing import Final
 
+from .protocol import Direction, Paragraph
 from .scenes import SCENE_TABLE
 
 OPT_DEFAULT: Final = 0x64
@@ -57,6 +58,17 @@ def _key(name: str) -> str:
 def _mode(mode_id: int, name: str, *controls: str) -> Mode:
     return Mode(mode_id, _key(name), name, frozenset({SPEED, *controls}))
 
+
+DIRECTIONS: Final = {
+    "forward": Direction.FORWARD,
+    "reverse": Direction.REVERSE,
+    "both": Direction.BOTH,
+}
+PARAGRAPHS: Final = {
+    "single_hop": Paragraph.SINGLE_HOP,
+    "circulation": Paragraph.CIRCULATION,
+    "multi_step": Paragraph.MULTI_STEP,
+}
 
 _DIR_BG = (DIRECTION, BACKGROUND)
 

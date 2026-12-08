@@ -103,12 +103,12 @@ class IotbtLight(IotbtEntity, RestoreEntity, LightEntity):
 
     @property
     def effect(self) -> str | None:
-        content = self.coordinator.content
+        content = self.coordinator.content if self.coordinator.fresh else None
         return content.scene if content is not None else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        content = self.coordinator.content
+        content = self.coordinator.content if self.coordinator.fresh else None
         if content is None:
             return None
         attributes: dict[str, Any] = {"program": content.program}
@@ -134,9 +134,6 @@ class IotbtLight(IotbtEntity, RestoreEntity, LightEntity):
         """Query the controller; used by `homeassistant.update_entity`."""
         await self.coordinator.async_refresh()
 
-    def _current_pct(self) -> int | None:
-        return self.coordinator.pct
-
     # Light API
 
     async def async_turn_on(self, **kwargs: Any) -> None:
@@ -152,13 +149,13 @@ class IotbtLight(IotbtEntity, RestoreEntity, LightEntity):
                 )
             await coordinator.async_show(
                 program.content(Effect(scene.payload, scene.name)),
-                pct or self._current_pct() or scene.brightness,
+                pct or coordinator.pct or scene.brightness,
             )
         elif ATTR_HS_COLOR in kwargs:
             hue, saturation = kwargs[ATTR_HS_COLOR]
             await coordinator.async_show(
                 program.content(Solid(round(hue) % 360, round(saturation))),
-                pct or self._current_pct() or 100,
+                pct or coordinator.pct or 100,
             )
         elif ATTR_WHITE in kwargs:
             await coordinator.async_show(program.content(White()), _pct(kwargs[ATTR_WHITE]))

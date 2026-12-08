@@ -20,8 +20,8 @@ from .const import (
     SERVICE_SET_PALETTE,
     SERVICE_SET_PATTERN,
 )
-from .effects import Mode, MusicMode, resolve_mode, resolve_music_mode
-from .protocol import MAX_COLOURS, MAX_PAYLOAD, PATTERN_BULBS, Colour, Direction, Paragraph
+from .effects import DIRECTIONS, PARAGRAPHS, Mode, MusicMode, resolve_mode, resolve_music_mode
+from .protocol import MAX_COLOURS, MAX_PAYLOAD, PATTERN_BULBS, Colour
 
 # The 247-byte MTU binds before the 254-byte frame limit: 6 frames fit, 7 do not.
 MAX_PATTERN_FRAMES = 6
@@ -48,17 +48,6 @@ ATTR_ANIMATION = "animation"
 ATTR_PAYLOAD = "payload"
 ATTR_CMD = "cmd"
 ATTR_LISTEN = "listen"
-
-DIRECTIONS = {
-    "forward": Direction.FORWARD,
-    "reverse": Direction.REVERSE,
-    "both": Direction.BOTH,
-}
-PARAGRAPHS = {
-    "single_hop": Paragraph.SINGLE_HOP,
-    "circulation": Paragraph.CIRCULATION,
-    "multi_step": Paragraph.MULTI_STEP,
-}
 
 
 def _int_range(low: int, high: int) -> vol.All:

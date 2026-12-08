@@ -14,16 +14,17 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import IotbtCoordinator
 from .effects import (
     DIRECTION,
+    DIRECTIONS,
     MODE_KEYS,
     MODES_BY_KEY,
     MUSIC_MODE_KEYS,
     MUSIC_MODES_BY_ID,
     MUSIC_MODES_BY_KEY,
     PARAGRAPH,
+    PARAGRAPHS,
 )
 from .entity import IotbtEntity
 from .program import PROGRAM_MUSIC
-from .services import DIRECTIONS, PARAGRAPHS
 
 if TYPE_CHECKING:
     from . import IotbtConfigEntry
@@ -36,13 +37,13 @@ def _key_of(table: dict[str, int], value: int | None) -> str | None:
 
 
 def _effect_mode(coordinator: IotbtCoordinator) -> str | None:
-    content = coordinator.content
+    content = coordinator.content if coordinator.fresh else None
     mode = content.effect_mode if content is not None else None
     return mode.key if mode is not None else None
 
 
 def _music_mode(coordinator: IotbtCoordinator) -> str | None:
-    content = coordinator.content
+    content = coordinator.content if coordinator.fresh else None
     if content is None or content.program != PROGRAM_MUSIC:
         return None
     music = MUSIC_MODES_BY_ID.get(content.music_mode or 0)
@@ -68,7 +69,6 @@ class IotbtSelectDescription(SelectEntityDescription):
 SELECTS: tuple[IotbtSelectDescription, ...] = (
     IotbtSelectDescription(
         key="effect_mode",
-        translation_key="effect_mode",
         options=list(MODE_KEYS),
         applies=lambda coordinator: True,
         current=_effect_mode,
@@ -78,7 +78,6 @@ SELECTS: tuple[IotbtSelectDescription, ...] = (
     ),
     IotbtSelectDescription(
         key="direction",
-        translation_key="direction",
         entity_category=EntityCategory.CONFIG,
         options=list(DIRECTIONS),
         applies=lambda coordinator: coordinator.effect_control_applies(DIRECTION),
@@ -89,7 +88,6 @@ SELECTS: tuple[IotbtSelectDescription, ...] = (
     ),
     IotbtSelectDescription(
         key="paragraph",
-        translation_key="paragraph",
         entity_category=EntityCategory.CONFIG,
         options=list(PARAGRAPHS),
         applies=lambda coordinator: coordinator.effect_control_applies(PARAGRAPH),
@@ -100,7 +98,6 @@ SELECTS: tuple[IotbtSelectDescription, ...] = (
     ),
     IotbtSelectDescription(
         key="music_mode",
-        translation_key="music_mode",
         options=list(MUSIC_MODE_KEYS),
         applies=lambda coordinator: True,
         current=_music_mode,

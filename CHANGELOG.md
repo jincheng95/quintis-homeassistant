@@ -14,7 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
-- A state report with a different effect speed no longer overrides a command within two seconds of it.
+- A state report with a different effect speed no longer overrides a command within two seconds of it. A speed change made elsewhere in that window is seen at the next connection.
 
 ## [0.1.0] - 2026-11-28
 

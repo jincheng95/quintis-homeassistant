@@ -57,7 +57,7 @@
       "message": "Command {cmd} is a pairing step. Set force to send it."
     },
     "control_unavailable": {
-      "message": "The {control} control does not apply to what the light shows now. Either the running program has no such control, or it was set elsewhere and its colors are unknown. Pick an effect or music mode first."
+      "message": "This control does not apply to what the light shows now. Either the running program has no such control, or it was set elsewhere and its colors are unknown. Pick an effect or music mode first."
     }
   },
   "entity": {

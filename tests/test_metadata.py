@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 from custom_components.quintis import number, select, services
-from custom_components.quintis.effects import MODE_KEYS, MUSIC_MODE_KEYS
+from custom_components.quintis.effects import DIRECTIONS, MODE_KEYS, MUSIC_MODE_KEYS, PARAGRAPHS
 from custom_components.quintis.program import PROGRAMS
 
 PACKAGE = Path(__file__).parent.parent / "custom_components" / "quintis"
@@ -38,8 +38,8 @@ def test_actions_agree() -> None:
         MUSIC_MODE_KEYS
     )
     assert list(strings["selector"]["music_mode"]["options"]) == list(MUSIC_MODE_KEYS)
-    assert set(strings["selector"]["direction"]["options"]) == set(services.DIRECTIONS)
-    assert set(strings["selector"]["paragraph"]["options"]) == set(services.PARAGRAPHS)
+    assert set(strings["selector"]["direction"]["options"]) == set(DIRECTIONS)
+    assert set(strings["selector"]["paragraph"]["options"]) == set(PARAGRAPHS)
 
 
 def test_entities_agree() -> None:

@@ -103,8 +103,9 @@ Every entity belongs to the light's device. Entity IDs below assume a light name
 
 Which controls a mode takes follows the [effect modes](#effect-modes) table. Every entity is unavailable while the light is out of Bluetooth range. Direction, density, tail, paragraph and sensitivity are configuration entities.
 
-- **Reported** values come from the controller's state reports.
+- **Reported** values come from the controller's state reports and from Home Assistant's own commands. After a restart they read unknown until the controller first reports, like the light's own state.
 - **Optimistic** values are what Home Assistant last sent. The controller does not report them. They survive a restart with the light's stored state.
+- Paragraph is sent as the Surplife app sends it. What it changes on the lights is undescribed.
 
 ### Changing a control
 
@@ -122,7 +123,12 @@ Which controls a mode takes follows the [effect modes](#effect-modes) table. Eve
 
 ### Set elsewhere
 
-When the phone app or the remote sets an effect or music, Home Assistant knows the mode and speed but not the colours or other settings. The effect mode, music mode and program still show what is running. Speed, direction, density, tail, paragraph and sensitivity are unavailable until you pick a mode or effect in Home Assistant, because changing them would mean resending colours Home Assistant does not know. A control that becomes stale between connections is refused with an error when the connection reveals it.
+The state report carries the program, the effect or music mode and the speed. Nothing else. So Home Assistant notices a change made with the phone app or the remote only when it changes one of those.
+
+- When it notices, the effect mode, music mode and program show what is running. Speed, direction, density, tail, paragraph and sensitivity go unavailable until you pick a mode or effect in Home Assistant, because changing them would mean resending colours Home Assistant does not know.
+- A control that goes stale while Home Assistant is disconnected is refused with an error when the next connection reveals the change. Nothing is sent.
+- A change that keeps the program, mode and speed goes unseen, for example new colours, direction or tail on the same effect at the same speed. The controls keep showing Home Assistant's values, and the next control change resends Home Assistant's effect over the app's.
+- For two seconds after a Home Assistant command, a report that disagrees with it is taken as older and ignored. A change made with the app or remote in that window is seen at the next connection or `homeassistant.update_entity`.
 
 ## Actions
 

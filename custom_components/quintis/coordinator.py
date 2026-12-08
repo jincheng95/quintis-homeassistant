@@ -47,6 +47,8 @@ class IotbtCoordinator:
 
     `colours` are the colours Home Assistant last sent in an effect, palette or
     music program. They outlive a change made elsewhere and seed a mode change.
+    `fresh` is False until a state report or a command since start; until then
+    `content` is restored from storage and reported values read unknown.
     """
 
     def __init__(self, hass: HomeAssistant, device: IotbtDevice) -> None:
@@ -58,6 +60,7 @@ class IotbtCoordinator:
         self.pct: int | None = None
         self.hs: tuple[float, float] | None = None
         self.colours: tuple[Colour, ...] | None = None
+        self.fresh = False
         self._expectation: tuple[float, Callable[[DeviceState], bool]] | None = None
         self._listeners: list[Callable[[], None]] = []
 
@@ -177,15 +180,25 @@ class IotbtCoordinator:
         await self.async_command(lambda: self._brightness_plan(pct))
 
     async def async_show_pattern(self, spec: Pattern) -> None:
-        """Power on if needed, then upload the pattern."""
-        content = program.content(spec)
+        await self._upload_pattern(lambda: spec)
 
-        def expect(state: DeviceState) -> bool:
-            return state.is_on and content.expect(state)
+    async def _upload_pattern(self, decide: Callable[[], Pattern]) -> None:
+        """Power on if needed, then upload the pattern `decide` returns once the link is up."""
+        decided: list[Content] = []
 
-        await self.async_command(
-            lambda: Plan([] if self.is_on else [protocol.power(True)], expect, True)
-        )
+        def plan() -> Plan:
+            content = program.content(decide())
+            decided.append(content)
+            return Plan(
+                [] if self.is_on else [protocol.power(True)],
+                lambda state: state.is_on and content.expect(state),
+                True,
+            )
+
+        await self.async_command(plan)
+        content = decided[-1]
+        spec = content.spec
+        assert isinstance(spec, Pattern)
         try:
             await self.async_guard(
                 self.device.upload_pattern(spec.frames, animation=spec.animation, speed=spec.speed)
@@ -199,11 +212,17 @@ class IotbtCoordinator:
     async def async_set_speed(self, speed: int) -> None:
         """Resend the running effect or pattern at `speed`."""
         self._require(self.speed_applies(), SPEED)
-        content = self.content
-        if content is not None and isinstance(content.spec, Pattern):
-            await self.async_show_pattern(replace(content.spec, speed=speed))
+        if self.content is None or not isinstance(self.content.spec, Pattern):
+            await self.async_set_effect_control(SPEED, speed=speed)
             return
-        await self.async_set_effect_control(SPEED, speed=speed)
+
+        def decide() -> Pattern:
+            spec = self.content.spec if self.content is not None else None
+            self._require(isinstance(spec, Pattern), SPEED)
+            assert isinstance(spec, Pattern)
+            return replace(spec, speed=speed)
+
+        await self._upload_pattern(decide)
 
     async def async_set_effect_control(self, control: str, **fields: int) -> None:
         """Resend the running effect with `fields` changed and every other byte kept."""
@@ -250,10 +269,9 @@ class IotbtCoordinator:
 
     def _require(self, applies: bool, control: str) -> None:
         if not applies:
+            _LOGGER.debug("%s: %s refused, it does not apply now", self.device.address, control)
             raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="control_unavailable",
-                translation_placeholders={"control": control},
+                translation_domain=DOMAIN, translation_key="control_unavailable"
             )
 
     def _show_plan(self, content: Content, pct: int) -> Plan:
@@ -307,6 +325,7 @@ class IotbtCoordinator:
             self._expectation = None
             raise
         decided = planned[-1]
+        self.fresh = True
         self.is_on = decided.is_on
         if decided.content is not None:
             self._set_content(decided.content, decided.pct)
@@ -367,6 +386,7 @@ class IotbtCoordinator:
             else:
                 _LOGGER.debug("%s: ignored state older than the last command", self.device.address)
                 return
+        self.fresh = True
         self.is_on = state.is_on
         colour = state.colour
         current = self.content

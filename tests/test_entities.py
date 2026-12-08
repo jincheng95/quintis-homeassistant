@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from homeassistant.components.light import ATTR_BRIGHTNESS, ATTR_EFFECT, DOMAIN as LIGHT_DOMAIN
 from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
 from homeassistant.components.select import DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
-from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    EntityCategory,
+)
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -314,7 +322,7 @@ async def test_effect_set_elsewhere(
     """Mode and speed are reported; the colours and other bytes are not."""
     monkeypatch.setattr(coordinator_module, "SETTLE_SECONDS", 0)
     await send_meteor(hass)
-    notify(setup, STATE_EFFECT_1A)
+    notify(setup, effect_block(0x1A, 33))
     await hass.async_block_till_done()
     assert (state(hass, EFFECT_MODE), state(hass, PROGRAM)) == ("interval", "effect")
     for entity_id in EFFECT_CONTROLS:
@@ -336,7 +344,7 @@ async def test_effect_set_elsewhere(
     # A new mode is a fresh choice: the reported speed and the colours HA last sent.
     await select(hass, EFFECT_MODE, "meteor")
     assert setup.client.payloads[-1] == protocol.effect(
-        0x0D, METEOR_COLOURS, brightness=70, speed=80, opt=5
+        0x0D, METEOR_COLOURS, brightness=70, speed=33, opt=5
     )
 
 
@@ -412,7 +420,7 @@ async def test_restart_restores_what_was_sent(hass: HomeAssistant, setup: Setup)
 
 async def test_restart_into_a_foreign_effect(hass: HomeAssistant, setup: Setup) -> None:
     await send_meteor(hass)
-    setup.state_reply = json_reply(1, 0x0A, STATE_EFFECT_1A)
+    setup.state_reply = json_reply(1, 0x0A, effect_block(0x1A, 33))
     await restart(hass, setup)
     assert state(hass, EFFECT_MODE) == "interval"
     for entity_id in EFFECT_CONTROLS:
@@ -420,7 +428,7 @@ async def test_restart_into_a_foreign_effect(hass: HomeAssistant, setup: Setup) 
     # The colours HA last sent survive the restart.
     await select(hass, EFFECT_MODE, "meteor")
     assert setup.client.payloads[-1] == protocol.effect(
-        0x0D, METEOR_COLOURS, brightness=70, speed=80, opt=5
+        0x0D, METEOR_COLOURS, brightness=70, speed=33, opt=5
     )
 
 
@@ -430,7 +438,15 @@ async def test_restart_without_a_report_shows_what_was_sent(
     await send_meteor(hass)
     setup.fail_connect = True
     await restart(hass, setup)
-    assert (state(hass, EFFECT_MODE), state(hass, DIRECTION_SELECT)) == ("meteor", "reverse")
+    # Reported values wait for a report; optimistic ones show what was sent.
+    assert (state(hass, EFFECT_MODE), state(hass, PROGRAM), state(hass, SPEED_NUMBER)) == (
+        STATE_UNKNOWN,
+        STATE_UNKNOWN,
+        STATE_UNKNOWN,
+    )
+    assert (state(hass, DIRECTION_SELECT), float(state(hass, TAIL_NUMBER))) == ("reverse", 3)
+    light = hass.states.get(LIGHT)
+    assert (light.state, light.attributes.get("program")) == (STATE_UNKNOWN, None)
 
 
 async def test_malformed_restore_data_is_ignored(hass: HomeAssistant, setup: Setup) -> None:
@@ -461,3 +477,63 @@ async def test_carousel_entry_change_updates_the_mode(hass: HomeAssistant, setup
         await hass.async_block_till_done()
         assert hass.states.get(LIGHT).attributes["effect_mode"] == mode
     assert state(hass, PROGRAM) == "carousel"
+
+
+async def test_sensitivity_refused_when_the_connect_reply_shows_other_music(
+    hass: HomeAssistant, setup: Setup
+) -> None:
+    await select(hass, MUSIC_MODE, "strobe")
+    foreign = json_reply(1, 0x0A, MUSIC_JUMP)
+    setup.prepare = lambda client: client.auto.__setitem__(protocol.state_query(), [foreign])
+    await setup.entry.runtime_data.device.disconnect()
+    with pytest.raises(ServiceValidationError) as err:
+        await set_number(hass, SENSITIVITY_NUMBER, 90)
+    assert err.value.translation_key == "control_unavailable"
+    assert setup.client.payloads[2:] == []
+    assert (state(hass, SENSITIVITY_NUMBER), state(hass, MUSIC_MODE)) == (STATE_UNAVAILABLE, "jump")
+
+
+async def test_pattern_speed_refused_when_the_connect_reply_shows_an_effect(
+    hass: HomeAssistant, setup: Setup
+) -> None:
+    await action(hass, "set_pattern", frames=[[{"hue": 0}] * 6], speed=75)
+    foreign = json_reply(1, 0x0A, STATE_EFFECT_1A)
+    setup.prepare = lambda client: client.auto.__setitem__(protocol.state_query(), [foreign])
+    await setup.entry.runtime_data.device.disconnect()
+    with pytest.raises(ServiceValidationError) as err:
+        await set_number(hass, SPEED_NUMBER, 20)
+    assert err.value.translation_key == "control_unavailable"
+    assert setup.client.payloads[2:] == []
+    assert (state(hass, PROGRAM), state(hass, EFFECT_MODE)) == ("effect", "interval")
+
+
+async def test_control_on_an_off_light_powers_on_first(hass: HomeAssistant, setup: Setup) -> None:
+    await send_meteor(hass)
+    await hass.services.async_call(LIGHT_DOMAIN, "turn_off", {ATTR_ENTITY_ID: LIGHT}, blocking=True)
+    await set_number(hass, SPEED_NUMBER, 30)
+    assert setup.client.payloads[-2:] == [protocol.power(True), meteor(speed=30)]
+    assert state(hass, LIGHT) == STATE_ON
+
+
+async def test_interleaved_controls_both_land(hass: HomeAssistant, setup: Setup) -> None:
+    await send_meteor(hass)
+    await asyncio.gather(set_number(hass, SPEED_NUMBER, 30), select(hass, DIRECTION_SELECT, "both"))
+    assert setup.client.payloads[-1] == meteor(speed=30, direction=Direction.BOTH)
+    assert setup.client.payloads[-2] in (meteor(speed=30), meteor(direction=Direction.BOTH))
+    assert (float(state(hass, SPEED_NUMBER)), state(hass, DIRECTION_SELECT)) == (30, "both")
+
+
+async def test_tail_outside_its_range_reads_unknown(hass: HomeAssistant, setup: Setup) -> None:
+    """A built-in Meteor scene sends 0x64 in the tail byte."""
+    scene = SCENES_BY_NAME["Midsummer Festival"]
+    assert (scene.mode, protocol.parse_effect(scene.payload).opt) == (0x0D, 0x64)
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        "turn_on",
+        {ATTR_ENTITY_ID: LIGHT, ATTR_EFFECT: "Midsummer Festival"},
+        blocking=True,
+    )
+    assert state(hass, TAIL_NUMBER) == STATE_UNKNOWN
+    await set_number(hass, TAIL_NUMBER, 2)
+    assert setup.client.payloads[-1] == protocol.patch_effect(scene.payload, opt=2)
+    assert float(state(hass, TAIL_NUMBER)) == 2

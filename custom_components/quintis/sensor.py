@@ -39,5 +39,5 @@ class IotbtProgramSensor(IotbtEntity, SensorEntity):
 
     @property
     def native_value(self) -> str | None:
-        content = self.coordinator.content
+        content = self.coordinator.content if self.coordinator.fresh else None
         return content.program if content is not None else None

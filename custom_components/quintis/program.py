@@ -1,8 +1,8 @@
 """What the string shows, as Home Assistant knows it. No Home Assistant imports.
 
-A `Content` with a `spec` was sent by Home Assistant and can be resent. One
-without a `spec` was reported by the controller after a change made elsewhere:
-its program, mode and speed are known, its colours and other settings are not.
+A `Content` with a `spec` can be resent: Home Assistant sent it, or the state
+block reports all of it (solid colour, warm white). One without a `spec` was set
+elsewhere: its program, mode and speed are known, its colours are not.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def _hs(colour: Colour) -> tuple[float, float]:
 
 @dataclass(frozen=True, slots=True)
 class Content:
-    """What the string shows. `spec` is None when it was set elsewhere."""
+    """What the string shows. `spec` is None when Home Assistant cannot rebuild it."""
 
     program: str
     spec: Spec | None = None
@@ -263,16 +263,12 @@ def music_for_mode(
 # Storage across restarts
 
 
-def _hexes(colours: Sequence[Colour]) -> list[str]:
+def dump_colours(colours: Sequence[Colour]) -> list[str]:
     return [colour.encode().hex() for colour in colours]
 
 
 def _colours(values: Any) -> tuple[Colour, ...]:
     return tuple(Colour.decode(bytes.fromhex(value)) for value in values)
-
-
-def dump_colours(colours: Sequence[Colour]) -> list[str]:
-    return _hexes(colours)
 
 
 def load_colours(values: Any) -> tuple[Colour, ...] | None:
@@ -293,11 +289,11 @@ def dump(spec: Spec) -> dict[str, Any]:
         case Effect(frame, scene):
             return {"kind": "effect", "frame": frame.hex(), "scene": scene}
         case Palette(colours, ordered):
-            return {"kind": "palette", "colours": _hexes(colours), "ordered": ordered}
+            return {"kind": "palette", "colours": dump_colours(colours), "ordered": ordered}
         case Pattern(frames, animation, speed):
             return {
                 "kind": "pattern",
-                "frames": [_hexes(frame) for frame in frames],
+                "frames": [dump_colours(frame) for frame in frames],
                 "animation": animation,
                 "speed": speed,
             }
@@ -305,7 +301,7 @@ def dump(spec: Spec) -> dict[str, Any]:
             return {
                 "kind": "music",
                 "mode": mode,
-                "colours": _hexes(colours),
+                "colours": dump_colours(colours),
                 "sensitivity": sensitivity,
             }
     raise TypeError(spec)

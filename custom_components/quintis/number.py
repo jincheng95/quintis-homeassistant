@@ -22,13 +22,18 @@ PARALLEL_UPDATES = 1
 
 
 def _speed(coordinator: IotbtCoordinator) -> int | None:
-    content = coordinator.content
+    content = coordinator.content if coordinator.fresh else None
     return content.speed if content is not None else None
 
 
-def _opt(coordinator: IotbtCoordinator) -> int | None:
-    fields = coordinator.sent_effect()
-    return fields.opt if fields is not None else None
+def _opt(high: int) -> Callable[[IotbtCoordinator], int | None]:
+    """The option byte as density or tail. A byte outside 1-`high` reads unknown."""
+
+    def value(coordinator: IotbtCoordinator) -> int | None:
+        fields = coordinator.sent_effect()
+        return fields.opt if fields is not None and 1 <= fields.opt <= high else None
+
+    return value
 
 
 def _sensitivity(coordinator: IotbtCoordinator) -> int | None:
@@ -48,7 +53,6 @@ class IotbtNumberDescription(NumberEntityDescription):
 NUMBERS: tuple[IotbtNumberDescription, ...] = (
     IotbtNumberDescription(
         key="speed",
-        translation_key="speed",
         native_min_value=1,
         native_max_value=100,
         native_step=1,
@@ -59,31 +63,28 @@ NUMBERS: tuple[IotbtNumberDescription, ...] = (
     ),
     IotbtNumberDescription(
         key="density",
-        translation_key="density",
         entity_category=EntityCategory.CONFIG,
         native_min_value=1,
         native_max_value=100,
         native_step=1,
         mode=NumberMode.SLIDER,
         applies=lambda coordinator: coordinator.effect_control_applies(DENSITY),
-        value=_opt,
+        value=_opt(100),
         send=lambda coordinator, value: coordinator.async_set_effect_control(DENSITY, opt=value),
     ),
     IotbtNumberDescription(
         key="tail",
-        translation_key="tail",
         entity_category=EntityCategory.CONFIG,
         native_min_value=1,
         native_max_value=5,
         native_step=1,
         mode=NumberMode.SLIDER,
         applies=lambda coordinator: coordinator.effect_control_applies(TAIL),
-        value=_opt,
+        value=_opt(5),
         send=lambda coordinator, value: coordinator.async_set_effect_control(TAIL, opt=value),
     ),
     IotbtNumberDescription(
         key="sensitivity",
-        translation_key="sensitivity",
         entity_category=EntityCategory.CONFIG,
         native_min_value=1,
         native_max_value=100,
