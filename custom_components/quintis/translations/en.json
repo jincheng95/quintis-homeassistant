@@ -358,6 +358,11 @@
           "description": "Allow the pairing commands 0x07, 0x09, 0x1E and 0x1F. Command 0x09 writes a network setting."
         }
       }
+    },
+    "get_scenes": {
+      "name": "Get scenes",
+      "description": "Returns each built-in scene's effect mode, speed, direction, background and colours, decoded from its payload. Sends nothing to the controller.",
+      "fields": {}
     }
   }
 }

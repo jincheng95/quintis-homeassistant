@@ -53,6 +53,9 @@
     },
     "send_raw": {
       "service": "mdi:console"
+    },
+    "get_scenes": {
+      "service": "mdi:palette-swatch-variant"
     }
   }
 }

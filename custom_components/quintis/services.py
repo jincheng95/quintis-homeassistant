@@ -14,6 +14,7 @@ from .const import (
     DEFAULT_SENSITIVITY,
     DEFAULT_SPEED,
     DOMAIN,
+    SERVICE_GET_SCENES,
     SERVICE_SEND_RAW,
     SERVICE_SET_EFFECT,
     SERVICE_SET_MUSIC_MODE,
@@ -163,6 +164,8 @@ SEND_RAW_SCHEMA = {
     vol.Optional(ATTR_FORCE, default=False): cv.boolean,
 }
 
+GET_SCENES_SCHEMA: dict[vol.Marker, Any] = {}
+
 
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
@@ -178,6 +181,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             SupportsResponse.NONE,
         ),
         (SERVICE_SEND_RAW, SEND_RAW_SCHEMA, "async_send_raw", SupportsResponse.OPTIONAL),
+        (SERVICE_GET_SCENES, GET_SCENES_SCHEMA, "async_get_scenes", SupportsResponse.ONLY),
     ):
         service.async_register_platform_entity_service(
             hass,

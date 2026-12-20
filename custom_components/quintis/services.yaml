@@ -227,3 +227,9 @@ send_raw:
       default: false
       selector:
         boolean:
+get_scenes:
+  target:
+    entity:
+      integration: quintis
+      domain: light
+  fields: {}

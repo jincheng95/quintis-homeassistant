@@ -27,6 +27,7 @@ The product ID is in the controller's Bluetooth advert. Other product IDs are re
 | Static multicolour, random or ordered | `quintis.set_palette` |
 | Painted patterns | `quintis.set_pattern` |
 | Music from the controller's microphone | Music mode and sensitivity entities, or `quintis.set_music_mode` |
+| What each built-in scene plays, for dashboards | `quintis.get_scenes` |
 | Raw commands for protocol work | `quintis.send_raw` |
 | State from the controller | Pushed while connected |
 | Diagnostics | Download from the device page; the address is redacted |
@@ -236,6 +237,19 @@ data:
   mode: gradient
   sensitivity: 70
 ```
+
+### `quintis.get_scenes`
+
+Returns the 96 built-in scenes as they play, decoded from their payloads, so a dashboard can show each one before it is chosen. Sends nothing to the controller.
+
+```yaml
+action: quintis.get_scenes
+target:
+  entity_id: light.icicles
+response_variable: scenes
+```
+
+Each entry has `name`, `category`, `mode` (an effect mode key, see below), `speed` (1-100), `direction` (`forward`, `reverse` or `both`), `background` and `colors`. A colour has `hue` (0-359) and `saturation`, `value` and `warm` (0-100).
 
 ### `quintis.send_raw`
 

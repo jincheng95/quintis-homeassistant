@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- `quintis.get_scenes` returns each built-in scene's effect mode, speed, direction, background and colours, so dashboards can preview scenes.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

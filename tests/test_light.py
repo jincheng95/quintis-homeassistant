@@ -23,7 +23,7 @@ import voluptuous as vol
 
 from custom_components.quintis import coordinator as coordinator_module, protocol
 from custom_components.quintis.const import DOMAIN
-from custom_components.quintis.effects import SCENES_BY_NAME
+from custom_components.quintis.effects import MODE_KEYS, SCENE_NAMES, SCENES_BY_NAME
 from custom_components.quintis.protocol import Colour, Direction
 
 from .common import (
@@ -278,6 +278,31 @@ async def test_send_raw_returns_notifies(hass: HomeAssistant, setup: Setup) -> N
     replies = response[ENTITY]["replies"]
     assert replies[-1]["payload"] == "EC04006410003C010000640000"
     assert replies[-1]["code"] == 0
+
+
+async def test_get_scenes_describes_each_scene(hass: HomeAssistant, setup: Setup) -> None:
+    sent = len(setup.client.payloads)
+    response = await hass.services.async_call(
+        DOMAIN, "get_scenes", {ATTR_ENTITY_ID: ENTITY}, blocking=True, return_response=True
+    )
+    scenes = response[ENTITY]["scenes"]
+    assert [scene["name"] for scene in scenes] == SCENE_NAMES
+    red, green, white = (
+        {"hue": 0, "saturation": 100, "value": 100, "warm": 0},
+        {"hue": 120, "saturation": 100, "value": 100, "warm": 0},
+        {"hue": 0, "saturation": 0, "value": 100, "warm": 0},
+    )
+    assert scenes[SCENE_NAMES.index("Christmas1")] == {
+        "name": "Christmas1",
+        "category": "Festival",
+        "mode": "asynchronous_breathing",
+        "speed": 40,
+        "direction": "forward",
+        "background": {"hue": 0, "saturation": 0, "value": 0, "warm": 0},
+        "colors": [red, green, white],
+    }
+    assert {scene["mode"] for scene in scenes} <= set(MODE_KEYS)
+    assert len(setup.client.payloads) == sent
 
 
 async def test_send_raw_rejects_non_hex(hass: HomeAssistant, setup: Setup) -> None:

@@ -25,15 +25,18 @@ from .effects import (
     BACKGROUND,
     DENSITY,
     DIRECTION,
+    DIRECTIONS,
     MODES_BY_ID,
     MUSIC_MODES_BY_ID,
     PARAGRAPH,
     SCENE_NAMES,
+    SCENES,
     SCENES_BY_NAME,
     SPEED,
     TAIL,
     Mode,
     MusicMode,
+    Scene,
 )
 from .entity import IotbtEntity
 from .program import DEFAULT_COLOURS, Effect, Music, Palette, Pattern, Solid, White
@@ -244,6 +247,10 @@ class IotbtLight(IotbtEntity, RestoreEntity, LightEntity):
         spec = Music(mode.id, tuple(colors or DEFAULT_COLOURS), sensitivity)
         await self.coordinator.async_show(program.content(spec), brightness)
 
+    async def async_get_scenes(self) -> dict[str, Any]:
+        """Describe the built-in scenes as they play, decoded from their payloads. Sends nothing."""
+        return {"scenes": [_describe_scene(scene) for scene in SCENES]}
+
     async def async_send_raw(
         self, payload: bytes, cmd: int, listen: float, force: bool = False
     ) -> dict[str, Any]:
@@ -270,3 +277,28 @@ class IotbtLight(IotbtEntity, RestoreEntity, LightEntity):
                 for reply in replies
             ]
         }
+
+
+def _colour(colour: Colour) -> dict[str, int]:
+    return {
+        "hue": colour.hue,
+        "saturation": colour.saturation,
+        "value": colour.value,
+        "warm": colour.warm,
+    }
+
+
+def _describe_scene(scene: Scene) -> dict[str, Any]:
+    """A scene's name, category, mode key, speed, direction, background and colours."""
+    frame = protocol.parse_effect(scene.payload)
+    mode = MODES_BY_ID.get(frame.mode)
+    direction = next((key for key, value in DIRECTIONS.items() if value == frame.direction), None)
+    return {
+        "name": scene.name,
+        "category": scene.category,
+        "mode": mode.key if mode else f"0x{frame.mode:02X}",
+        "speed": frame.speed,
+        "direction": direction,
+        "background": _colour(frame.background),
+        "colors": [_colour(colour) for colour in frame.colours],
+    }
