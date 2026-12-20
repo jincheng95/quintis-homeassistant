@@ -18,6 +18,7 @@ SCHEMAS = {
     "set_pattern": services.SET_PATTERN_SCHEMA,
     "set_music_mode": services.SET_MUSIC_MODE_SCHEMA,
     "send_raw": services.SEND_RAW_SCHEMA,
+    "get_scenes": services.GET_SCENES_SCHEMA,
 }
 
 
